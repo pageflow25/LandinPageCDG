@@ -5,14 +5,10 @@ const PLACEHOLDER_SUPABASE_SERVICE_ROLE_KEY = "your-service-role-key";
 const DEFAULT_INTERNAL_NOTIFICATION_EMAILS = [
     "marketing@lojacriarmais.com",
     "francisco@casadagrafica.com",
-    "bruno@casadagrafica.com",
     "casadagrafica@gmail.com",
-    "fran@casadagrafica.com",
-    "kauann@casadagrafica.com",
-    "douglas@casadagrafica.com",
-    "michel@casadagrafica.com",
-    "jessica@casadagrafica.com",
 ];
+
+const DEFAULT_ALERT_EMAILS = ["pageflow@casadagrafica.com"];
 
 function readEnv(name: string, fallback = ""): string {
     return process.env[name]?.trim() || fallback;
@@ -55,6 +51,11 @@ export const env = {
             ? recipients
             : DEFAULT_INTERNAL_NOTIFICATION_EMAILS;
     })(),
+    alertEmails: (() => {
+        const recipients = readCsvEnv("ALERT_EMAILS");
+        return recipients.length > 0 ? recipients : DEFAULT_ALERT_EMAILS;
+    })(),
+    cronSecret: readEnv("CRON_SECRET"),
 };
 
 export function isSupabaseConfigured(): boolean {

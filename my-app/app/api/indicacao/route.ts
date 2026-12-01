@@ -1,7 +1,10 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { indicacaoSchema } from "@/schemas/indicacao.schema";
 // import { enviarIndicacao } from "@/services/google-sheets.service";
-import { enviarEmailsIndicacao } from "@/services/email.service";
+import {
+    enviarAlertaFalhaIndicacao,
+    enviarEmailsIndicacao,
+} from "@/services/email.service";
 import { isGhlConfigured, syncReferralToGhl } from "@/services/ghl.service";
 import { persistReferral } from "@/services/referral-persistence.service";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -61,6 +64,18 @@ export async function POST(request: NextRequest) {
                 console.error("[EMAIL] Erro ao disparar e-mails:", error);
             }
         });
+
+        if (persistence.mode === "failed") {
+            const motivo = persistence.warning;
+
+            after(async () => {
+                try {
+                    await enviarAlertaFalhaIndicacao(result.data, motivo);
+                } catch (error) {
+                    console.error("[ALERTA] Erro ao enviar alerta de falha:", error);
+                }
+            });
+        }
 
         if (persistence.mode === "supabase" && isGhlConfigured()) {
             const referralId = persistence.referralId;
