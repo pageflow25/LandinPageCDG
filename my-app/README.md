@@ -42,8 +42,16 @@ Enquanto as variáveis do Supabase estiverem com placeholders, o app:
 - `SMTP_USER`
 - `SMTP_PASS`
 - `SMTP_FROM_NAME`
+- `ALERT_EMAILS`
+- `CRON_SECRET`
 
 `INTERNAL_NOTIFICATION_EMAILS` deve ser informado como CSV quando você quiser sobrescrever a lista padrão usada para a equipe interna.
+
+`ALERT_EMAILS` (CSV, padrão `pageflow@casadagrafica.com`) recebe alertas de sistema: indicação que não pôde ser salva no CRM e falha na verificação diária do banco.
+
+### Cron de keep-alive
+
+`vercel.json` agenda `GET /api/cron/keep-alive` todo dia às 09:00 UTC (06:00 de Brasília). A rota faz uma consulta leve no Supabase para o projeto não ser pausado por inatividade e, se falhar, avisa `ALERT_EMAILS`. A Vercel envia `Authorization: Bearer <CRON_SECRET>` automaticamente; sem `CRON_SECRET` configurado a rota responde 401. O cron só roda no deploy de produção.
 
 ## Micro CRM
 
